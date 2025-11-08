@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Offline Articles{% endblock %}
+
+{% block content %}
+<div class="hero-section p-5 mb-5 text-center">
+    <h1 class="display-4 fw-bold">Offline Reading List</h1>
+    <p class="lead text-muted">These articles have been saved to your device for offline access.</p>
+</div>
+
+<!-- This list will be populated by JavaScript reading from localStorage -->
+<div id="offline-list-container" class="row">
+    <!-- Articles will be inserted here by the script in base.html -->
+</div>
+{% endblock %}
+

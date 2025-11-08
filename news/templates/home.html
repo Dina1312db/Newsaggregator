@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Newzzz{% endblock %}
+
+{% block content %}
+
+<section class="hero-section p-5 mb-5 text-center">
+  <h1 class="display-4 fw-bold">Welcome to Newzzz</h1>
+  <p class="lead text-muted">Stay updated with the latest news, personalized just for you!</p>
+</section>
+
+{# Trending articles (optional) #}
+{% if trending_articles %}
+<section class="mb-5">
+  <h2 class="fw-bold mb-4">{{ trending_title }}</h2>
+  <div class="row">
+    {% for article in trending_articles %}
+      <div class="col-lg col-md-6 mb-4">
+        <div class="card article-card h-100">
+          {% if article.image_url %}
+            <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}" style="height:150px;object-fit:cover;" />
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title fw-bold">{{ article.title|truncatechars:60 }}</h6>
+            <a href="{% url 'article_detail' article.id %}" class="stretched-link"></a>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0">
+            {% if trending_title == 'Trending Now' %}
+              <small class="text-muted"><i class="bi bi-heart-fill text-danger"></i> {{ article.total_likes }} Likes</small>
+            {% else %}
+              <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ article.published_at|date:"M d, Y" }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <hr />
+</section>
+{% endif %}
+
+{# Search and category filters #}
+<section class="mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <form method="GET" action="{% url 'home' %}" class="d-flex search-form">
+        <input type="text" name="search_query" class="form-control form-control-lg" placeholder="Search news..." value="{{ search_query }}" />
+        {% if category_selected %}
+          <input type="hidden" name="category" value="{{ category_selected.slug }}" />
+        {% endif %}
+        <button type="submit" class="btn btn-lg"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="text-center mt-4 category-filters">
+    {% if user.is_authenticated %}
+      <a href="{% url 'home' %}?feed=foryou" class="btn {% if feed_type == 'foryou' %}btn-primary{% else %}btn-outline-secondary{% endif %} m-1"><i class="bi bi-person-check-fill"></i> For You</a>
+    {% endif %}
+
+    <a href="{% url 'home' %}?feed=all" class="btn {% if feed_type == 'all' and not category_selected %}btn-primary{% else %}btn-outline-secondary{% endif %} m-1">All</a>
+
+    {% for cat in categories %}
+      <a href="{% url 'home' %}?category={{ cat.slug }}{% if search_query %}&search_query={{ search_query }}{% endif %}" class="btn {% if category_selected and category_selected.slug == cat.slug %}btn-primary{% else %}btn-outline-secondary{% endif %} m-1">{{ cat.name }}</a>
+    {% endfor %}
+    
+  </div>
+</section>
+
+{# Articles grid #}
+<section>
+  <div class="row">
+    {% if feed_type == 'foryou' and not user.favorite_categories.all %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center p-4">
+                        <h4 class="alert-heading">Personalize Your Feed!</h4>
+                        <p>You haven't selected any favorite categories yet.</p>
+                        <hr>
+                        <p class="mb-0">Go to your <a href="{% url 'profile_update' %}" class="alert-link">Edit Profile</a> page to choose your favorite topics and create your own personalized news feed.</p>
+                    </div>
+                </div>
+
+            {% elif articles %}
+    {% for article in articles %}
+      <div class="col-lg-4 col-md-6 mb-4 d-flex align-items-stretch">
+        <div class="card article-card w-100">
+          {% if article.image_url %}
+            <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}" />
+          {% else %}
+            <img src="https://placehold.co/600x400/eee/ccc?text=No+Image" class="card-img-top" alt="No image available" />
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ article.title }}</h5>
+
+            <p class="card-meta mb-2">
+              {% if article.author %}By {{ article.author }}{% endif %}
+              {% if article.category %} | <span class="badge bg-secondary fw-normal">{{ article.category.name }}</span>{% endif %}
+            </p>
+
+            <p class="card-text flex-grow-1">{{ article.description|striptags|truncatewords:30 }}</p>
+
+            <a href="{% url 'article_detail' article.id %}" class="btn btn-primary mt-auto align-self-start">Read Full <i class="bi bi-arrow-right-short"></i></a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-info text-center">No news articles found.</div>
+      </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% if page_obj.has_other_pages %}
+        <nav aria-label="News Pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                
+                <!-- Previous Page Link -->
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}" aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                {% endif %}
+
+                <!-- Page Number Links (with smart logic) -->
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <!-- Current Page -->
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                    
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <!-- Pages close to the current page -->
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">{{ num }}</a></li>
+                    
+                    {% elif num == page_obj.paginator.page_range.0 or num == page_obj.paginator.page_range|last %}
+                        <!-- Ellipsis for gaps -->
+                        {% ifchanged %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endifchanged %}
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Next Page Link -->
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}" aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+                    </li>
+                {% else %}
+                     <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+
+{% endblock %}
+
+{% comment %} {% if page_obj.has_other_pages %}
+        <nav aria-label="News Pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                
+                <!-- Previous Page Link -->
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}" aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                {% endif %}
+
+                <!-- Page Number Links -->
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Next Page Link -->
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if feed_type == 'foryou' %}&feed=foryou{% endif %}{% if category_selected %}&category={{ category_selected.slug }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}" aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+                    </li>
+                {% else %}
+                     <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %} {% endcomment %}
+
+{% comment %} {% endblock %} {% endcomment %}

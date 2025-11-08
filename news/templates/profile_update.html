@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Edit My Profile{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Edit Your Profile</h2>
+                    {% if messages %}
+                                {% for message in messages %}
+                                    <div class="alert alert-danger">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+                    <!-- Add enctype="multipart/form-data" for file uploads -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <fieldset>
+                            <legend class="fs-5 mb-3 border-bottom pb-2">Personal Details</legend>
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}">
+                            </div>
+                             <div class="mb-3">
+                                <label for="profile_pic" class="form-label">Profile Picture</label>
+                                <input type="file" name="profile_pic" id="profile_pic" class="form-control">
+                                <small class="form-text text-muted">Current: {{ user.profile_pic.name }}</small>
+                            </div>
+                        </fieldset>
+
+                        <hr class="my-4">
+
+                        <fieldset>
+                            <legend class="fs-5 mb-3 border-bottom pb-2">My Favorite Categories</legend>
+                            <p class="text-muted">Select topics to personalize your news feed.</p>
+                            <div class="row">
+                                {% for category in all_categories %}
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="favorite_categories" value="{{ category.id }}" id="cat-{{ category.id }}" 
+                                            {% if category.id in user_favorite_ids %}checked{% endif %}>
+                                        <label class="form-check-label" for="cat-{{ category.id }}">
+                                            {{ category.name }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                        
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

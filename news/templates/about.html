@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<style>
+    .feature-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 3rem;
+        width: 3rem;
+        font-size: 1.5rem;
+    }
+</style>
+
+<div class="container my-5">
+
+    <!-- Hero Section -->
+    <section class="text-center py-5 mb-5" style="background-color: var(--light-bg); border-radius: var(--border-radius);">
+        <div class="col-lg-6 col-md-8 mx-auto">
+            <h1 class="display-5 fw-bold">About Newzzz</h1>
+            <p class="lead text-muted">Your intelligent source for curated news from around the globe.</p>
+        </div>
+    </section>
+
+    <div class="row g-5">
+        <!-- Mission & Technology Section -->
+        <div class="col-lg-7">
+            <h2 class="fw-bold mb-3 border-bottom pb-2">Our Mission</h2>
+            <p class="text-muted">In a world overflowing with information, finding news that matters to you can be a challenge. Our mission at Newzzz is to cut through the noise. We aggregate articles from trusted sources worldwide and present them in a clean, uncluttered, and personalized interface. We believe in providing a seamless reading experience, allowing you to stay informed without being overwhelmed.</p>
+            
+            <h2 class="fw-bold mt-5 mb-3 border-bottom pb-2">Our Technology</h2>
+            <p class="text-muted">Newzzz is built on the powerful and secure Django framework, ensuring a robust and scalable platform. We are committed to using modern web technologies to deliver a fast, reliable, and user-friendly experience on any device.</p>
+        </div>
+
+        <!-- Key Features Section -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100 form-card">
+                <div class="card-body p-4">
+                    <h3 class="card-title text-center mb-4">Key Features</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="feature-icon bg-primary text-white rounded-circle me-3">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Powerful Search</h6>
+                                <p class="text-muted mb-0">Find any article instantly with our fast search functionality.</p>
+                            </div>
+                        </li>
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="feature-icon bg-primary text-white rounded-circle me-3">
+                                <i class="bi bi-person-check-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Personalized Feed</h6>
+                                <p class="text-muted mb-0">Select your favorite topics to create a custom "For You" news feed.</p>
+                            </div>
+                        </li>
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="feature-icon bg-primary text-white rounded-circle me-3">
+                                <i class="bi bi-bookmark-star-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Personal Bookmarks</h6>
+                                <p class="text-muted mb-0">Save articles to your personal profile to read them later.</p>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <div class="feature-icon bg-primary text-white rounded-circle me-3">
+                                <i class="bi bi-chat-dots-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold">Community Engagement</h6>
+                                <p class="text-muted mb-0">Join the discussion by liking and commenting on articles.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

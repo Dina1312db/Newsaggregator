@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} - Newzzz Aggregator{% endblock %}
+
+{% block content %}
+<style>
+/* Tighten comment spacing and avatar sizes for nested replies */
+.comment-item { margin-bottom: 10px; }
+.comment-item .rounded-circle { border-radius: 50%; }
+.comment-item .ms-3 { margin-left: 12px !important; }
+/* Slightly smaller username font for nested replies */
+.comment-item[style*="margin-left: 20px"] h6 { font-size: 0.95rem; }
+
+/* Add vertical spacing for nested replies */
+.nested-reply { margin-top: 8px; }
+.nested-reply > .ms-3 { margin-top: -6px; }
+</style>
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Article Card -->
+        <div class="card shadow-sm mb-5">
+            <div class="card-body p-4 p-md-5">
+                <header class="mb-4">
+                    <h1 class="card-title fw-bold">{{ article.title }}</h1>
+                    <p class="card-meta">
+                        Published on {{ article.published_at|date:"M d, Y" }}
+                        {% if article.author %} &middot; Author: {{ article.author }}{% endif %}
+                        {% if article.category %} &middot; <span class="badge bg-secondary fw-normal">{{ article.category.name }}</span>{% endif %}
+                        {% if article.source %} &middot; Source: {{ article.source.name }}{% endif %}
+                    </p>
+                </header>
+
+                <div id="ai-summary-container" class="mb-4">
+                    <!-- The button will now always be visible on page load -->
+                    <button id="generate-summary-btn" class="btn btn-primary" data-article-id="{{ article.id }}">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" style="display: none;"></span>
+                        <i class="bi bi-robot"></i> 
+                        Generate AI Summary
+                    </button>
+                </div>
+
+                {% if article.image_url %}
+                    <img src="{{ article.image_url }}" alt="{{ article.title }}" class="img-fluid rounded mb-4">
+                {% endif %}
+
+                <section class="article-content">
+                    <div class="lead">{{ article.description|safe }}</div>
+                    <div>{{ article.content|safe }}</div>
+                </section>
+
+                <hr class="my-4">
+<footer class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+    <div>
+        <a href="{{ article.url }}" class="btn btn-primary me-2" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Read Original Article</a>
+        <a href="{% url 'home' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </div>
+    
+    <div class="d-flex align-items-center mt-3 mt-md-0 gap-2">
+        <!-- Your existing Bookmark Form -->
+        {% if user.is_authenticated %}
+            <form action="{% url 'toggle_bookmark' article.id %}" method="POST" class="d-inline">
+                        {% csrf_token %}
+                        {% if is_bookmarked %}
+                            <button type="submit" class="btn btn-dark" title="Remove Bookmark">
+                                <i class="bi bi-bookmark-check-fill"></i> Bookmarked
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-dark" title="Add Bookmark">
+                                <i class="bi bi-bookmark"></i> Bookmark Article
+                            </button>
+                        {% endif %}
+                    </form>
+        {% endif %}
+
+        <!-- --- ADD THIS NEW LIKE BUTTON --- -->
+        <a href="{% url 'like_article' article.id %}" class="btn {% if user in article.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} d-flex align-items-center">
+            {% if user in article.likes.all %}
+                <i class="bi bi-heart-fill me-2"></i> Liked
+            {% else %}
+                <i class="bi bi-heart me-2"></i> Like
+            {% endif %}
+            <span class="badge bg-light text-danger ms-2">{{ article.total_likes }}</span>
+        </a>
+        {% if user.is_authenticated %}
+        <button class="btn btn-outline-info" 
+                onclick="saveArticleForOffline(this)"
+                data-url="{% url 'article_detail' article.id %}"
+                data-title="{{ article.title|escapejs }}"
+                data-description="{{ article.description|striptags|truncatewords:20|escapejs }}"
+                data-image="{{ article.image_url }}">
+            <i class="bi bi-cloud-arrow-down-fill"></i> Save Offline
+        </button>
+        {% endif %}
+    </div>
+</footer>
+            </div>
+        </div>
+
+        <!-- Comment Section -->
+        <div class="card shadow-sm">
+             <div class="card-body p-4 p-md-5">
+                <h3 class="mb-4">Comments ({{ comments.count }})</h3>
+                
+                {% if user.is_authenticated %}
+                <div class="mb-4">
+                    <form action="{% url 'add_comment' article.id %}" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea name="text" class="form-control" rows="3" placeholder="Write your thoughts..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="alert alert-light">
+                    Please <a href="{% url 'login' %}?next={{ request.path }}">log in</a> to post a comment.
+                </div>
+                {% endif %}
+                
+                {% for comment in comments %}
+            {% include 'news/comment_partial.html' with comment=comment article=article %}
+        {% empty %}
+            <p class="text-muted">No comments yet. Be the first to share your thoughts!</p>
+        {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% comment %} <script>
+    // This ensures the script runs only after the entire page is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        const generateBtn = document.getElementById('generate-summary-btn');
+        const summaryContainer = document.getElementById('ai-summary-container');
+
+        if (generateBtn) {
+            generateBtn.addEventListener('click', function() {
+                const articleId = this.dataset.articleId;
+                const url = `/summarize/article/${articleId}/`;
+                const spinner = this.querySelector('.spinner-border');
+                const buttonIcon = this.querySelector('.bi-robot');
+
+                // --- Provide user feedback ---
+                this.disabled = true; // Disable the button to prevent multiple clicks
+                spinner.style.display = 'inline-block'; // Show the spinner
+                buttonIcon.style.display = 'none'; // Hide the robot icon
+
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Create the summary display box
+                        const summaryHtml = `
+                            <div class="alert alert-light border p-3" role="alert">
+                                <h5 class="alert-heading d-flex align-items-center"><i class="bi bi-robot me-2"></i> AI-Powered Summary</h5>
+                                <p class="mb-0">${data.summary}</p>
+                            </div>
+                        `;
+                        // Replace the button with the summary result
+                        summaryContainer.innerHTML = summaryHtml;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching summary:', error);
+                        // Display an error message
+                        summaryContainer.innerHTML = '<div class="alert alert-danger">Failed to generate summary. Please try again later.</div>';
+                    });
+            });
+        }
+    });
+    function toggleReplyForm(commentId) {
+    const form = document.getElementById(`reply-form-${commentId}`);
+    if (form.style.display === "none") {
+        form.style.display = "block";
+    } else {
+        form.style.display = "none";
+    }
+}
+</script>
+{% endblock %} {% endcomment %}
+
+<script>
+    // This ensures the script runs only after the entire page is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        const generateBtn = document.getElementById('generate-summary-btn');
+        const summaryContainer = document.getElementById('ai-summary-container');
+
+        if (generateBtn) {
+            generateBtn.addEventListener('click', function() {
+                const articleId = this.dataset.articleId;
+                const url = `/summarize/article/${articleId}/`;
+                const spinner = this.querySelector('.spinner-border');
+                const buttonIcon = this.querySelector('.bi-robot');
+
+                // --- Provide user feedback ---
+                this.disabled = true; // Disable the button to prevent multiple clicks
+                spinner.style.display = 'inline-block'; // Show the spinner
+                buttonIcon.style.display = 'none'; // Hide the robot icon
+
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Create the summary display box
+                        const summaryHtml = `
+                            <div class="alert alert-light border p-3" role="alert">
+                                <h5 class="alert-heading d-flex align-items-center"><i class="bi bi-robot me-2"></i> AI-Powered Summary</h5>
+                                <p class="mb-0">${data.summary}</p>
+                            </div>
+                        `;
+                        // Replace the button with the summary result
+                        summaryContainer.innerHTML = summaryHtml;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching summary:', error);
+                        // Display an error message by replacing the button
+                        summaryContainer.innerHTML = '<div class="alert alert-danger">Sorry, the summary could not be generated at this time. Please try again later.</div>';
+                    });
+            });
+        }
+    });
+
+        // Toggle reply form visibility for a specific comment
+        function toggleReplyForm(commentId) {
+            const form = document.getElementById(`reply-form-${commentId}`);
+            if (!form) return;
+            if (form.style.display === 'none' || form.style.display === '') {
+                form.style.display = 'block';
+            } else {
+                form.style.display = 'none';
+            }
+        }
+</script>
+{% endblock %}

@@ -1,0 +1,296 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The title block can be overridden by child templates -->
+    <title>{% block title %}Newzzz{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="manifest" href="{% static 'js/manifest.json' %}">
+
+    <style>
+        /* --- ALL YOUR STYLES ARE NOW IN ONE CENTRAL PLACE --- */
+        :root {
+            --primary-color: #4a69bd;
+            --secondary-color: #6c757d;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+            --border-radius: 0.375rem;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--dark-text);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,.05);
+        }
+        .navbar-brand {
+            font-weight: 600;
+            color: var(--primary-color) !important;
+        }
+        .nav-link {
+            font-weight: 500;
+            color: #555 !important;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+        }
+
+        /* Search & Filter */
+        .search-form .form-control {
+            border-right: 0;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+        }
+        .search-form .btn {
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .category-filters .btn {
+            transition: all 0.2s ease-in-out;
+        }
+
+        /* Article Cards */
+        .article-card {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.12);
+        }
+        .article-card .card-img-top {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+        .card-title {
+            color: var(--dark-text);
+            font-weight: 600;
+        }
+        .card-meta {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Pagination */
+        .pagination .page-item .page-link {
+            color: var(--primary-color);
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}"><i class="bi bi-newspaper"></i> Newzzz</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About-Us</a></li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'user_profile' %}">Profile</a></li>
+                        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'offline_articles' %}active{% endif %}" href="{% url 'offline_articles' %}">Offline</a></li>
+                        {% else %}
+                        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}">Register</a></li>
+                        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}">Login</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+    </nav>
+    
+    <!-- Content Block: Child templates will override this -->
+    <main class="container my-5">
+        {% block content %}
+        <!-- Default content can go here, but it's usually empty -->
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer text-white py-4 mt-auto">
+        <div class="container text-center">
+            <p class="mb-0">&copy; {% now "Y" %} Newzzz. All rights reserved.</p>
+        </div>
+    </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+        const CACHE_NAME = 'newzzz-offline-v2'; // Must match serviceworker.js
+
+        // --- Service Worker Registration ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register("{% static 'js/serviceworker.js' %}")
+                    .then(reg => console.log('Service Worker registered successfully.'))
+                    .catch(err => console.error('Service Worker registration failed:', err));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Logic to populate the Offline Articles Page ---
+            const offlineListContainer = document.getElementById('offline-list-container');
+            if (offlineListContainer) {
+                // --- THIS BLOCK IS UPDATED to include the "Remove" button ---
+                const savedArticles = JSON.parse(localStorage.getItem('savedArticles')) || [];
+                if (savedArticles.length === 0) {
+                    offlineListContainer.innerHTML = '<div class="col-12"><div class="alert alert-info">You have no articles saved for offline reading.</div></div>';
+                } else {
+                    let articlesHtml = '';
+                    savedArticles.forEach((article, index) => {
+                        articlesHtml += `
+                            <div class="col-md-12 mb-3" id="offline-article-${index}">
+                                <div class="card form-card">
+                                    <div class="card-body d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="card-title">${article.title}</h5>
+                                            <p class="card-text text-muted mb-0">${article.description}</p>
+                                        </div>
+                                        <div class="ms-3">
+                                            <a href="${article.url}" class="btn btn-primary">Read</a>
+                                            <button class="btn btn-outline-danger" onclick="removeArticleFromOffline('${article.url}', ${index})">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    offlineListContainer.innerHTML = articlesHtml;
+                }
+            }
+
+            // Check the status of the "Save Offline" button on the article detail page
+            checkOfflineStatus(); 
+        });
+
+        // --- ADD THIS NEW FUNCTION to remove articles ---
+        async function removeArticleFromOffline(articleUrl, index) {
+            console.log('Removing article:', articleUrl);
+
+            // 1. Remove from localStorage
+            let savedArticles = JSON.parse(localStorage.getItem('savedArticles')) || [];
+            savedArticles = savedArticles.filter(article => article.url !== articleUrl);
+            localStorage.setItem('savedArticles', JSON.stringify(savedArticles));
+
+            // 2. Remove from Cache Storage
+            try {
+                const cache = await caches.open(CACHE_NAME);
+                const response = await cache.delete(articleUrl);
+                if (response) {
+                    console.log('Removed from cache:', articleUrl);
+                } else {
+                    console.log('Not found in cache:', articleUrl);
+                }
+            } catch (error) {
+                console.error('Error removing from cache:', error);
+            }
+
+            // 3. Remove the card from the page visually
+            const articleCard = document.getElementById(`offline-article-${index}`);
+            if (articleCard) {
+                articleCard.remove();
+            }
+
+            // 4. If the list is now empty, show the info message
+            if (savedArticles.length === 0) {
+                const offlineListContainer = document.getElementById('offline-list-container');
+                offlineListContainer.innerHTML = '<div class="col-12"><div class="alert alert-info">You have no articles saved for offline reading.</div></div>';
+            }
+        }
+        function checkOfflineStatus() {
+            const saveBtn = document.getElementById('save-offline-btn');
+            if (!saveBtn) return; // Only run if the button is on the page
+
+            const articleUrl = saveBtn.dataset.url;
+            const savedArticles = JSON.parse(localStorage.getItem('savedArticles')) || [];
+
+            if (savedArticles.some(article => article.url === articleUrl)) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="bi bi-check-lg"></i> Saved Offline';
+            }
+        }
+
+        // --- NEW, MORE ROBUST Function to Save an Article ---
+        async function saveArticleForOffline(button) {
+            // ... (the rest of the function is the same as the previous, robust version) ...
+            const articleUrl = button.dataset.url;
+            const articleTitle = button.dataset.title;
+            const articleDesc = button.dataset.description;
+            const articleImgUrl = button.dataset.image;
+
+            button.disabled = true;
+            button.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+
+            try {
+                const cache = await caches.open(CACHE_NAME);
+                await cache.add(articleUrl);
+                if (articleImgUrl) {
+                    try {
+                        const imgRequest = new Request(articleImgUrl, { mode: 'no-cors' });
+                        await fetch(imgRequest).then(response => cache.put(imgRequest, response));
+                    } catch (imgError) {
+                        console.warn('Could not cache image:', imgError);
+                    }
+                }
+                let savedArticles = JSON.parse(localStorage.getItem('savedArticles')) || [];
+                if (!savedArticles.some(a => a.url === articleUrl)) {
+                    savedArticles.push({ title: articleTitle, description: articleDesc, url: articleUrl });
+                    localStorage.setItem('savedArticles', JSON.stringify(savedArticles));
+                }
+                button.innerHTML = '<i class="bi bi-check-lg"></i> Saved Offline';
+            } catch (error) {
+                console.error('Failed to cache article:', error);
+                // ... (error handling remains the same) ...
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,50 @@
+<!-- This template renders a single comment and its replies -->
+<div class="d-flex mb-2 comment-item {% if depth %}nested-reply{% endif %}" style="margin-left: {{ depth|default:0 }}px;">
+    <div class="flex-shrink-0">
+        <img src="{{ comment.user.profile_pic.url }}" alt="{{ comment.user.username }}" class="rounded-circle" width="44" height="44" style="object-fit: cover;">
+    </div>
+    <div class="ms-3 w-100">
+        <div class="d-flex justify-content-between">
+            <h6 class="fw-bold mb-0">{{ comment.user.username }}</h6>
+            <small class="text-muted">{{ comment.created_at|date:"M d, Y" }}</small>
+        </div>
+        <p class="mb-1 mt-1">{{ comment.text|linebreaksbr }}</p>
+        
+        <div class="d-flex align-items-center gap-3">
+            {% if user.is_authenticated %}
+                <!-- This 'return false;' prevents the page from jumping to the top -->
+                <a href="" class="text-muted text-decoration-none small" onclick="toggleReplyForm('{{ comment.id }}'); return false;">Reply</a>
+                
+                <!-- Like Button for Comments -->
+                <a href="{% url 'like_comment' comment.id %}" class="text-muted text-decoration-none small d-flex align-items-center">
+                    {% if user in comment.likes.all %}
+                        <i class="bi bi-heart-fill text-danger me-1"></i> Liked
+                    {% else %}
+                        <i class="bi bi-heart me-1"></i> Like
+                    {% endif %}
+                    <span class="ms-1">({{ comment.total_likes }})</span>
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Reply Form (initially hidden) -->
+        <div id="reply-form-{{ comment.id }}" class="mt-2" style="display: none;">
+            <form action="{% url 'add_comment' article.id %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                <div class="mb-2">
+                    <textarea name="text" class="form-control form-control-sm" rows="2" placeholder="Write a reply..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Post Reply</button>
+            </form>
+        </div>
+
+        <!-- Recursive call for replies (increment depth by 20px per level) -->
+        {% for reply in comment.replies.all %}
+            {% with next_depth=depth|default:0|add:"20" %}
+                {% include 'news/comment_partial.html' with comment=reply article=article depth=next_depth %}
+            {% endwith %}
+        {% endfor %}
+    </div>
+</div>
+
